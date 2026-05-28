@@ -10,14 +10,20 @@ async function main() {
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@empresa.com').toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'admin123';
   const adminName = process.env.SEED_ADMIN_NAME || 'Administrador';
+  const adminHash = await bcrypt.hash(adminPassword, 12);
 
   await prisma.user.upsert({
     where: { email: adminEmail },
-    update: {},
+    update: {
+      password: adminHash,
+      name: adminName,
+      role: 'ADMIN',
+      active: true,
+    },
     create: {
       email: adminEmail,
       name: adminName,
-      password: await bcrypt.hash(adminPassword, 12),
+      password: adminHash,
       role: 'ADMIN',
     },
   });
