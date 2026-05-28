@@ -1,0 +1,81 @@
+// Enums não são suportados em SQLite no Prisma — usamos strings com validação
+// na camada da aplicação (zod) e tipagem via TS.
+//
+//   Role:      "ADMIN" | "COLLABORATOR"
+//   Status:    "PENDING" | "APPROVED" | "REJECTED"
+//   EntryType: "REGULAR" | "ADJUSTMENT"
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("COLLABORATOR")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  entries         HourEntry[] @relation("Owner")
+  reviewedEntries HourEntry[] @relation("Reviewer")
+  auditLogs       AuditLog[]
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  entries HourEntry[]
+}
+
+model HourEntry {
+  id          String  @id @default(cuid())
+  userId      String
+  user        User    @relation("Owner", fields: [userId], references: [id])
+  clientId    String?
+  client      Client? @relation(fields: [clientId], references: [id])
+
+  date        DateTime
+  startTime   String?
+  endTime     String?
+  hours       Float
+  description String?
+
+  type   String @default("REGULAR")
+  status String @default("PENDING")
+
+  reviewedById    String?
+  reviewedBy      User?     @relation("Reviewer", fields: [reviewedById], references: [id])
+  reviewedAt      DateTime?
+  rejectionReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  metadata  String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
