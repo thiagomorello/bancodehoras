@@ -3,6 +3,7 @@ import { AuthProvider } from './auth/AuthContext';
 import { AdminRoute, ProtectedRoute } from './auth/ProtectedRoute';
 import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
+import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
 import { Lancamentos } from './pages/Lancamentos';
 import { NovoLancamento } from './pages/NovoLancamento';
@@ -20,6 +21,7 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route index element={<Dashboard />} />

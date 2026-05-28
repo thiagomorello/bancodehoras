@@ -10,12 +10,13 @@ import {
   FormLabel,
   Heading,
   Input,
+  Link as ChakraLink,
   Stack,
   Text,
   useColorModeValue,
 } from '@chakra-ui/react';
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
 
@@ -96,9 +97,17 @@ export function Login() {
             </form>
 
             <Box pt={4} borderTopWidth="1px" borderColor="border">
-              <Text fontSize="xs" color="textMuted" textAlign="center">
-                Sessão expira em 2 horas
-              </Text>
+              <Stack spacing={2} align="center">
+                <Text fontSize="sm" color="textMuted">
+                  Não tem conta?{' '}
+                  <ChakraLink as={RouterLink} to="/register" fontWeight={600}>
+                    Criar conta
+                  </ChakraLink>
+                </Text>
+                <Text fontSize="xs" color="textMuted">
+                  Sessão expira em 2 horas
+                </Text>
+              </Stack>
             </Box>
           </Stack>
         </CardBody>
